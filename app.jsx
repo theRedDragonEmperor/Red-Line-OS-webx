@@ -433,158 +433,228 @@ function App() {
                 transform: `perspective(1200px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
               }}
             >
-              {/* Inner Phone Screen */}
+              {/* Inner Phone Screen — Exact RedLine OS Cockpit Layout */}
               <div className={`rounded-[1.6rem] overflow-hidden border border-white/10 ${screenBg} transition-colors duration-300`}>
-                {/* Top OS Telemetry Bar (Layer 1) */}
-                <div className="px-4 py-2 flex items-center justify-between border-b border-white/10 text-xs font-mono-tabular">
-                  <div className="flex items-center gap-3">
-                    <span className="font-bold" style={{ color: brandAccent.hex }}>REDLINE OS</span>
-                    <span className="opacity-60">16:44</span>
-                    <span className="px-2 py-0.5 rounded bg-[#22C55E]/15 text-[#22C55E]">GPS LOCK</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setLeanAngle(0)}
-                      title="Tap to 0° Calibrate IMU"
-                      className="hover:opacity-80 transition-opacity"
-                    >
-                      LEAN <strong style={{ color: brandAccent.hex }}>{leanAngle}° {leanAngle === 0 ? "CAL" : "R"}</strong>
-                    </button>
-                    <span className="hidden sm:inline">18°C CLEAR</span>
-                    <span className="text-[#22C55E]">94%</span>
-                  </div>
-                </div>
-
                 {/* 60% Map + 40% Media Deck */}
-                <div className="grid grid-cols-1 md:grid-cols-5 min-h-[290px]">
+                <div className="grid grid-cols-1 md:grid-cols-5 min-h-[300px]">
                   {/* 60% Map (3 cols) */}
                   <div
-                    className="md:col-span-3 p-4 relative flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10 overflow-hidden"
+                    className="md:col-span-3 p-3 relative flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10 overflow-hidden"
                     style={{ background: mapBgStyle }}
                   >
-                    {/* Map Street Grid */}
+                    {/* Map Street / Satellite Grid */}
                     <div
-                      className="absolute inset-0 opacity-20 pointer-events-none"
+                      className="absolute inset-0 opacity-25 pointer-events-none"
                       style={{
                         backgroundImage:
-                          "linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)",
-                        backgroundSize: "28px 28px",
+                          "linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px)",
+                        backgroundSize: "24px 24px",
                       }}
                     />
-                    {/* Simulated Route SVG */}
-                    <svg className="absolute inset-0 w-full h-full opacity-80 pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="none">
-                      <path
-                        d="M 25 195 Q 110 170 150 110 T 280 75 T 380 35"
-                        fill="none"
-                        stroke={brandAccent.hex}
-                        strokeWidth="6"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="150" cy="110" r="7" fill="#38BDF8" stroke="#fff" strokeWidth="2.5" />
-                    </svg>
 
-                    <div className="relative z-10 flex items-start justify-between">
-                      <div className="px-3 py-2 rounded-xl bg-black/55 backdrop-blur-md border border-white/15 text-white">
-                        <div className="text-[10px] font-mono-tabular uppercase text-[#38BDF8]">Next Turn • 450m</div>
-                        <div className="font-bold text-sm sm:text-base">↗ Hairpin Right • {routeProfile}</div>
-                      </div>
-                      <div className="flex flex-col items-end gap-1.5">
-                        <div className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono-tabular">
-                          CAM 600m
+                    {/* Top Row: Free Ride Card + Route/GPX & Speed Limit 80 */}
+                    <div className="relative z-10 flex items-start justify-between gap-2">
+                      <div className="px-3 py-2 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 flex items-center gap-2.5 text-white">
+                        <div
+                          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: brandAccent.hex }}
+                        >
+                          <Icon name="nav" className="w-4 h-4 text-white" />
                         </div>
+                        <div>
+                          <div className="font-bold text-xs sm:text-sm leading-tight">Free Ride</div>
+                          <div className="text-[10px] text-slate-400">Tap Route / GPX to navigate</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setRouteProfile((p) => (p === "Twisty" ? "Fastest" : p === "Fastest" ? "Gravel" : "Twisty"))}
-                          className="px-2 py-0.5 rounded bg-black/55 border border-white/15 text-[10px] font-mono-tabular text-slate-200 hover:bg-black/75"
+                          className="px-2.5 py-1.5 rounded-lg bg-black/75 border border-white/15 text-[10px] font-mono-tabular text-slate-200 hover:bg-black/90"
                         >
-                          {routeProfile.toUpperCase()}
+                          🔍 Route / {routeProfile}
                         </button>
+                        <div className="w-8 h-8 rounded-full bg-white border-[3px] border-[#FF2A2A] flex items-center justify-center text-black font-bold text-xs font-mono-tabular shadow">
+                          80
+                        </div>
+                        <div className="w-8 h-8 rounded-full bg-black/80 border border-[#FF2A2A]/70 flex flex-col items-center justify-center text-[7px] font-mono-tabular text-white">
+                          <span className="w-2 h-2 rounded-full bg-[#FF2A2A] mb-0.5" />
+                          AUTO
+                        </div>
                       </div>
                     </div>
 
-                    <div className="relative z-10 mt-16 flex items-end justify-between">
-                      <div className="flex items-end gap-3">
-                        <div>
-                          <div className="font-mono-tabular text-3xl sm:text-4xl font-bold leading-none">
-                            112 <span className="text-sm font-normal opacity-70">km/h</span>
-                          </div>
-                          <div className="text-[11px] font-mono-tabular opacity-65 mt-1">
-                            MAP: {mapStyle.toUpperCase()}
-                          </div>
-                        </div>
-                        <div className="px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-center font-mono-tabular">
-                          <div className="text-[9px] text-slate-400">GEAR</div>
-                          <div className="text-sm font-bold text-white leading-tight">4</div>
+                    {/* Center Rider Marker */}
+                    <div className="relative z-10 my-8 flex items-center justify-center">
+                      <div
+                        className="w-12 h-12 rounded-full flex items-center justify-center border"
+                        style={{
+                          backgroundColor: `${brandAccent.hex}28`,
+                          borderColor: `${brandAccent.hex}80`,
+                        }}
+                      >
+                        <div className="w-5 h-7 rounded-full bg-white border-2 border-black flex items-center justify-center shadow-lg">
+                          <div className="w-2.5 h-3.5 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
                         </div>
                       </div>
-                      <div className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/10 text-xs font-mono-tabular text-white">
-                        ETA 17:18 • 34 km
+                    </div>
+
+                    {/* Bottom Row: Hazard/Mic/Fuel/Traffic + Satellite/Recenter */}
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <div className="px-2.5 py-1.5 rounded-xl bg-black/75 border border-white/15 flex items-center gap-2.5 text-xs">
+                        <span className="text-amber-400">▲</span>
+                        <span className="text-[#38BDF8]">🎙</span>
+                        <span className="text-slate-300">⛽</span>
+                        <span className="text-[#22C55E]">🚦</span>
+                      </div>
+                      <div className="px-2.5 py-1.5 rounded-xl bg-black/75 border border-white/15 flex items-center gap-2.5 text-[10px] font-mono-tabular text-slate-200">
+                        <span>{mapStyle}</span>
+                        <span>🔊</span>
+                        <span>◎ Recenter</span>
                       </div>
                     </div>
                   </div>
 
                   {/* 40% Media Deck (2 cols) */}
-                  <div className="md:col-span-2 p-4 flex flex-col justify-between bg-black/20">
-                    <div className="flex items-center justify-between text-[11px] font-mono-tabular opacity-75">
-                      <button
-                        type="button"
-                        onClick={() => setMediaSource((s) => (s === "SPOTIFY" ? "MOCHY" : s === "MOCHY" ? "YT MUSIC" : "SPOTIFY"))}
-                        className="hover:text-white transition-colors"
-                      >
-                        {mediaSource} BRIDGE ↻
-                      </button>
-                      <span className="text-[#22C55E]">● SYNCED</span>
-                    </div>
-
-                    <div className="my-3 flex items-center gap-3">
-                      <img
-                        src="./assets/logo.png"
-                        alt="Track Art"
-                        className="w-12 h-12 rounded-xl object-cover bg-white/90 p-0.5 border border-white/20 shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[10px] font-mono-tabular uppercase tracking-wider" style={{ color: brandAccent.hex }}>
-                          Now Playing
-                        </div>
-                        <div className="font-bold text-sm sm:text-base truncate">Nightcall (Synthwave Mix)</div>
-                        <div className="text-xs opacity-70 truncate">Kavinsky • OutRun</div>
-                      </div>
-                    </div>
-                    <div className="mb-3 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs italic opacity-85 truncate">
-                      "There's something inside you..."
-                    </div>
-
+                  <div
+                    className="md:col-span-2 p-3.5 flex flex-col justify-between border-t md:border-t-0"
+                    style={{
+                      background: isDaylight
+                        ? "linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%)"
+                        : `linear-gradient(160deg, ${brandAccent.hex}22 0%, #090608 65%)`,
+                    }}
+                  >
+                    {/* Top Row: AUTO • MOCHY + Mini Controls */}
                     <div className="flex items-center justify-between gap-2">
                       <button
                         type="button"
-                        onClick={() => setIsPlaying(!isPlaying)}
-                        className="flex-1 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 text-white transition-transform active:scale-95"
-                        style={{ backgroundColor: brandAccent.hex }}
+                        onClick={() => setMediaSource((s) => (s === "MOCHY" ? "SPOTIFY" : s === "SPOTIFY" ? "YT MUSIC" : "MOCHY"))}
+                        className="px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-[10px] font-mono-tabular text-white flex items-center gap-1.5"
                       >
-                        <Icon name={isPlaying ? "pause" : "play"} className="w-4 h-4" />
-                        <span>{isPlaying ? "Pause" : "Play"}</span>
+                        <span className="w-2 h-2 rounded-sm bg-[#22C55E]" />
+                        <span>AUTO • {mediaSource}</span>
+                      </button>
+                      <div className="px-2 py-1 rounded-lg bg-black/50 border border-white/10 flex items-center gap-2 text-[10px] text-slate-300">
+                        <span>▤</span>
+                        <span>⇄</span>
+                        <span>↻</span>
+                        <span>≡</span>
+                      </div>
+                    </div>
+
+                    {/* Middle Row: Album Art + Track Info + Volume */}
+                    <div className="my-3 flex items-center gap-3">
+                      <img
+                        src="./assets/logo.png"
+                        alt="Album Art"
+                        className="w-20 h-20 rounded-xl object-cover bg-white/95 p-1 border shrink-0"
+                        style={{ borderColor: `${brandAccent.hex}66` }}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] font-mono-tabular tracking-widest uppercase" style={{ color: brandAccent.hex }}>
+                            LIVE TELEMETRY
+                          </span>
+                          <span className="flex items-end gap-0.5 h-3">
+                            <span className="w-0.5 h-1.5 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
+                            <span className="w-0.5 h-3 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
+                            <span className="w-0.5 h-2 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
+                            <span className="w-0.5 h-2.5 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
+                          </span>
+                        </div>
+                        <div className="font-bold text-sm sm:text-base truncate mt-0.5">Training Season</div>
+                        <div className="text-xs opacity-70 truncate">Dua Lipa</div>
+
+                        {/* Volume Bar */}
+                        <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-mono-tabular">
+                          <span className="px-1.5 py-0.5 rounded bg-white/10">−</span>
+                          <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
+                            <div className="h-full w-3/4 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
+                          </div>
+                          <span>75%</span>
+                          <span className="px-1.5 py-0.5 rounded bg-white/10">+</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="flex items-center gap-2 text-[10px] font-mono-tabular opacity-80 mb-2.5">
+                      <span>0:25</span>
+                      <div className="flex-1 h-1 rounded-full bg-white/15 relative">
+                        <div className="h-full w-1/4 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
+                      </div>
+                      <span>3:29</span>
+                    </div>
+
+                    {/* Glove-Friendly Transport Controls */}
+                    <div className="grid grid-cols-3 gap-2">
+                      <button type="button" className="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">
+                        ⏮
                       </button>
                       <button
                         type="button"
-                        className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-mono-tabular"
+                        onClick={() => setIsPlaying(!isPlaying)}
+                        className="py-2.5 rounded-xl text-white font-bold text-xs flex items-center justify-center transition-transform active:scale-95"
+                        style={{ backgroundColor: brandAccent.hex }}
                       >
-                        +15s
+                        <Icon name={isPlaying ? "pause" : "play"} className="w-4 h-4" />
+                      </button>
+                      <button type="button" className="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">
+                        ⏭
                       </button>
                     </div>
                   </div>
                 </div>
 
-                {/* Bottom OS Taskbar (Layer 2) */}
-                <div className="px-4 py-2.5 border-t border-white/10 flex items-center justify-between text-xs font-mono-tabular bg-black/30">
-                  <div className="flex items-center gap-3">
-                    <span className="px-2.5 py-1 rounded-lg bg-white/10">NAV</span>
-                    <span className="px-2.5 py-1 rounded-lg bg-white/10">MEDIA</span>
-                    <span className="px-2.5 py-1 rounded-lg bg-white/10">IMU</span>
+                {/* Bottom 2-Layer OS Taskbar */}
+                <div className="border-t border-white/10 bg-[#0A0C10] text-slate-200 px-3 py-2 space-y-2">
+                  {/* Layer 1: Telemetry Strip */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tabular">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-1 rounded bg-white/5 border border-white/10">SPD <strong className="text-white">0 km/h</strong></span>
+                      <button
+                        type="button"
+                        onClick={() => setLeanAngle((a) => (a === 0 ? -4 : 0))}
+                        className="px-2 py-1 rounded bg-white/5 border border-white/10 hover:bg-white/10"
+                      >
+                        LEAN <strong className="text-white">{leanAngle}°</strong>
+                      </button>
+                      <span className="px-2 py-1 rounded bg-white/5 border border-white/10">COV <strong className="text-white">0.0 km</strong></span>
+                      <span className="hidden sm:inline px-2 py-1 rounded bg-white/5 border border-white/10">ALT <strong className="text-white">412 m</strong></span>
+                      <span className="hidden sm:inline px-2 py-1 rounded bg-white/5 border border-white/10">WTH <strong className="text-[#38BDF8]">28°C • Cloudy</strong></span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#22C55E]">● GPS</span>
+                      <span>40%</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 text-[#FF2A2A] font-semibold">
-                    <Icon name="shield" className="w-4 h-4" />
-                    <span>SOS ARMED</span>
+
+                  {/* Layer 2: Glove-Friendly Dock */}
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-medium">
+                    <div className="flex items-center gap-1.5 overflow-x-auto">
+                      <div className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 flex items-center gap-1.5">
+                        <span className="text-amber-400">☀</span>
+                        <div className="w-10 h-1 rounded-full bg-amber-400/70" />
+                      </div>
+                      <span
+                        className="px-3 py-1.5 rounded-lg text-white font-semibold flex items-center gap-1"
+                        style={{ backgroundColor: brandAccent.hex }}
+                      >
+                        ▲ Nav
+                      </span>
+                      <span className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10">Library</span>
+                      <span className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10">Rides</span>
+                      <span className="px-2.5 py-1.5 rounded-lg bg-[#FF2A2A]/15 border border-[#FF2A2A]/30 text-[#FF2A2A] font-mono-tabular">
+                        42°C
+                      </span>
+                    </div>
+                    <div className="hidden sm:flex items-center gap-1.5">
+                      <span className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">📷</span>
+                      <span className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">📞</span>
+                      <span className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">🔦</span>
+                      <span className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">⚙</span>
+                    </div>
                   </div>
                 </div>
               </div>
