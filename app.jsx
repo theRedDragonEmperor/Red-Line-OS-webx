@@ -203,8 +203,35 @@ function App() {
   const [mapStyle, setMapStyle] = useState("Stealth");
   const [isPlaying, setIsPlaying] = useState(true);
   const [routeProfile, setRouteProfile] = useState("Twisty");
-  const [mediaSource, setMediaSource] = useState("SPOTIFY");
-  const [leanAngle, setLeanAngle] = useState(24);
+  const [mediaSource, setMediaSource] = useState("MOCHY");
+  const [leanAngle, setLeanAngle] = useState(-4);
+  const [volume, setVolume] = useState(75);
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [trackSeconds, setTrackSeconds] = useState(25);
+  const [activeDockTab, setActiveDockTab] = useState("Nav");
+  const [cockpitSpeed, setCockpitSpeed] = useState(0);
+  const [flashlightOn, setFlashlightOn] = useState(false);
+
+  const tracks = [
+    { title: "Training Season", artist: "Dua Lipa", duration: 209, durationLabel: "3:29" },
+    { title: "Nightcall (Synthwave)", artist: "Kavinsky", duration: 258, durationLabel: "4:18" },
+    { title: "Blinding Lights", artist: "The Weeknd", duration: 200, durationLabel: "3:20" },
+  ];
+  const currentTrack = tracks[trackIndex];
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const timer = setInterval(() => {
+      setTrackSeconds((s) => (s + 1 >= currentTrack.duration ? 0 : s + 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isPlaying, currentTrack.duration]);
+
+  const formatTime = (sec) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  };
 
   const phoneContainerRef = useRef(null);
   const handlePhoneMouseMove = (e) => {
@@ -442,15 +469,51 @@ function App() {
                     className="md:col-span-3 p-3 relative flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10 overflow-hidden"
                     style={{ background: mapBgStyle }}
                   >
-                    {/* Map Street / Satellite Grid */}
-                    <div
-                      className="absolute inset-0 opacity-25 pointer-events-none"
-                      style={{
-                        backgroundImage:
-                          "linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px)",
-                        backgroundSize: "24px 24px",
-                      }}
-                    />
+                    {/* Map Street / Terrain / Satellite Visual */}
+                    <svg
+                      className="absolute inset-0 w-full h-full pointer-events-none"
+                      viewBox="0 0 420 260"
+                      preserveAspectRatio="none"
+                    >
+                      {mapStyle === "Satellite" && (
+                        <g opacity="0.35">
+                          <rect x="10" y="15" width="75" height="50" rx="4" fill="#334155" />
+                          <rect x="100" y="20" width="90" height="40" rx="4" fill="#1e293b" />
+                          <rect x="210" y="10" width="110" height="55" rx="4" fill="#3f6212" />
+                          <rect x="330" y="20" width="80" height="60" rx="4" fill="#334155" />
+                          <rect x="20" y="150" width="95" height="65" rx="4" fill="#365314" />
+                          <rect x="270" y="160" width="120" height="75" rx="4" fill="#1e293b" />
+                        </g>
+                      )}
+                      {mapStyle === "Terrain" && (
+                        <g fill="none" stroke="#22C55E" strokeWidth="1" opacity="0.25">
+                          <path d="M -20 60 Q 90 20 200 70 T 440 40" />
+                          <path d="M -20 100 Q 110 60 220 110 T 440 80" />
+                          <path d="M -20 140 Q 130 100 240 150 T 440 120" />
+                          <path d="M -20 180 Q 150 140 260 190 T 440 160" />
+                        </g>
+                      )}
+                      {/* Road Network */}
+                      <g
+                        fill="none"
+                        stroke={isDaylight ? "rgba(15,23,42,0.22)" : "rgba(255,255,255,0.14)"}
+                        strokeLinecap="round"
+                      >
+                        <path d="M 0 120 L 420 95" strokeWidth="3" />
+                        <path d="M 90 0 L 135 260" strokeWidth="2.5" />
+                        <path d="M 275 0 L 245 260" strokeWidth="2.5" />
+                        <path d="M 0 210 Q 160 180 420 220" strokeWidth="2" />
+                      </g>
+                      {/* Active Route Path */}
+                      <path
+                        d="M 45 235 Q 130 190 175 130 T 305 85 T 395 30"
+                        fill="none"
+                        stroke={brandAccent.hex}
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        opacity="0.9"
+                      />
+                    </svg>
 
                     {/* Top Row: Free Ride Card + Route/GPX & Speed Limit 80 */}
                     <div className="relative z-10 flex items-start justify-between gap-2">
@@ -509,9 +572,21 @@ function App() {
                         <span className="text-[#22C55E]">🚦</span>
                       </div>
                       <div className="px-2.5 py-1.5 rounded-xl bg-black/75 border border-white/15 flex items-center gap-2.5 text-[10px] font-mono-tabular text-slate-200">
-                        <span>{mapStyle}</span>
+                        <button
+                          type="button"
+                          onClick={() => setMapStyle((m) => (m === "Stealth" ? "Terrain" : m === "Terrain" ? "Satellite" : "Stealth"))}
+                          className="hover:text-white"
+                        >
+                          {mapStyle}
+                        </button>
                         <span>🔊</span>
-                        <span>◎ Recenter</span>
+                        <button
+                          type="button"
+                          onClick={() => setLeanAngle(0)}
+                          className="hover:text-[#38BDF8]"
+                        >
+                          ◎ Recenter
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -563,33 +638,58 @@ function App() {
                             <span className="w-0.5 h-2.5 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
                           </span>
                         </div>
-                        <div className="font-bold text-sm sm:text-base truncate mt-0.5">Training Season</div>
-                        <div className="text-xs opacity-70 truncate">Dua Lipa</div>
+                        <div className="font-bold text-sm sm:text-base truncate mt-0.5">{currentTrack.title}</div>
+                        <div className="text-xs opacity-70 truncate">{currentTrack.artist}</div>
 
                         {/* Volume Bar */}
                         <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-mono-tabular">
-                          <span className="px-1.5 py-0.5 rounded bg-white/10">−</span>
+                          <button
+                            type="button"
+                            onClick={() => setVolume((v) => Math.max(0, v - 10))}
+                            className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20"
+                          >
+                            −
+                          </button>
                           <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
-                            <div className="h-full w-3/4 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
+                            <div className="h-full rounded-full transition-all" style={{ width: `${volume}%`, backgroundColor: brandAccent.hex }} />
                           </div>
-                          <span>75%</span>
-                          <span className="px-1.5 py-0.5 rounded bg-white/10">+</span>
+                          <span>{volume}%</span>
+                          <button
+                            type="button"
+                            onClick={() => setVolume((v) => Math.min(100, v + 10))}
+                            className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20"
+                          >
+                            +
+                          </button>
                         </div>
                       </div>
                     </div>
 
                     {/* Progress Bar */}
                     <div className="flex items-center gap-2 text-[10px] font-mono-tabular opacity-80 mb-2.5">
-                      <span>0:25</span>
-                      <div className="flex-1 h-1 rounded-full bg-white/15 relative">
-                        <div className="h-full w-1/4 rounded-full" style={{ backgroundColor: brandAccent.hex }} />
+                      <span>{formatTime(trackSeconds)}</span>
+                      <div className="flex-1 h-1 rounded-full bg-white/15 relative overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${Math.min(100, (trackSeconds / currentTrack.duration) * 100)}%`,
+                            backgroundColor: brandAccent.hex,
+                          }}
+                        />
                       </div>
-                      <span>3:29</span>
+                      <span>{currentTrack.durationLabel}</span>
                     </div>
 
                     {/* Glove-Friendly Transport Controls */}
                     <div className="grid grid-cols-3 gap-2">
-                      <button type="button" className="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTrackIndex((i) => (i - 1 + tracks.length) % tracks.length);
+                          setTrackSeconds(0);
+                        }}
+                        className="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold active:scale-95 transition-transform"
+                      >
                         ⏮
                       </button>
                       <button
@@ -600,7 +700,14 @@ function App() {
                       >
                         <Icon name={isPlaying ? "pause" : "play"} className="w-4 h-4" />
                       </button>
-                      <button type="button" className="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTrackIndex((i) => (i + 1) % tracks.length);
+                          setTrackSeconds(0);
+                        }}
+                        className="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold active:scale-95 transition-transform"
+                      >
                         ⏭
                       </button>
                     </div>
@@ -612,10 +719,16 @@ function App() {
                   {/* Layer 1: Telemetry Strip */}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tabular">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="px-2 py-1 rounded bg-white/5 border border-white/10">SPD <strong className="text-white">0 km/h</strong></span>
                       <button
                         type="button"
-                        onClick={() => setLeanAngle((a) => (a === 0 ? -4 : 0))}
+                        onClick={() => setCockpitSpeed((s) => (s === 0 ? 84 : s === 84 ? 118 : 0))}
+                        className="px-2 py-1 rounded bg-white/5 border border-white/10 hover:bg-white/10"
+                      >
+                        SPD <strong className="text-white">{cockpitSpeed} km/h</strong>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLeanAngle((a) => (a === 0 ? -4 : a === -4 ? 18 : 0))}
                         className="px-2 py-1 rounded bg-white/5 border border-white/10 hover:bg-white/10"
                       >
                         LEAN <strong className="text-white">{leanAngle}°</strong>
@@ -637,14 +750,21 @@ function App() {
                         <span className="text-amber-400">☀</span>
                         <div className="w-10 h-1 rounded-full bg-amber-400/70" />
                       </div>
-                      <span
-                        className="px-3 py-1.5 rounded-lg text-white font-semibold flex items-center gap-1"
-                        style={{ backgroundColor: brandAccent.hex }}
-                      >
-                        ▲ Nav
-                      </span>
-                      <span className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10">Library</span>
-                      <span className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10">Rides</span>
+                      {["Nav", "Library", "Rides"].map((tab) => (
+                        <button
+                          key={tab}
+                          type="button"
+                          onClick={() => setActiveDockTab(tab)}
+                          className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-all ${
+                            activeDockTab === tab
+                              ? "text-white"
+                              : "bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10"
+                          }`}
+                          style={activeDockTab === tab ? { backgroundColor: brandAccent.hex } : undefined}
+                        >
+                          {tab === "Nav" ? "▲ Nav" : tab}
+                        </button>
+                      ))}
                       <span className="px-2.5 py-1.5 rounded-lg bg-[#FF2A2A]/15 border border-[#FF2A2A]/30 text-[#FF2A2A] font-mono-tabular">
                         42°C
                       </span>
@@ -652,7 +772,15 @@ function App() {
                     <div className="hidden sm:flex items-center gap-1.5">
                       <span className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">📷</span>
                       <span className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">📞</span>
-                      <span className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">🔦</span>
+                      <button
+                        type="button"
+                        onClick={() => setFlashlightOn((f) => !f)}
+                        className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors ${
+                          flashlightOn ? "bg-amber-400/25 border-amber-400 text-amber-300" : "bg-white/5 border-white/10"
+                        }`}
+                      >
+                        🔦
+                      </button>
                       <span className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">⚙</span>
                     </div>
                   </div>
