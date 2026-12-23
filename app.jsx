@@ -457,21 +457,31 @@ function App() {
                 </div>
 
                 {/* 60% Map + 40% Media Deck */}
-                <div className="grid grid-cols-1 md:grid-cols-5 min-h-[270px]">
+                <div className="grid grid-cols-1 md:grid-cols-5 min-h-[290px]">
                   {/* 60% Map (3 cols) */}
                   <div
-                    className="md:col-span-3 p-4 relative flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10"
+                    className="md:col-span-3 p-4 relative flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10 overflow-hidden"
                     style={{ background: mapBgStyle }}
                   >
+                    {/* Map Street Grid */}
+                    <div
+                      className="absolute inset-0 opacity-20 pointer-events-none"
+                      style={{
+                        backgroundImage:
+                          "linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)",
+                        backgroundSize: "28px 28px",
+                      }}
+                    />
                     {/* Simulated Route SVG */}
-                    <svg className="absolute inset-0 w-full h-full opacity-35 pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="none">
+                    <svg className="absolute inset-0 w-full h-full opacity-80 pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="none">
                       <path
-                        d="M 20 190 Q 110 170 150 110 T 280 75 T 380 35"
+                        d="M 25 195 Q 110 170 150 110 T 280 75 T 380 35"
                         fill="none"
                         stroke={brandAccent.hex}
                         strokeWidth="6"
                         strokeLinecap="round"
                       />
+                      <circle cx="150" cy="110" r="7" fill="#38BDF8" stroke="#fff" strokeWidth="2.5" />
                     </svg>
 
                     <div className="relative z-10 flex items-start justify-between">
@@ -494,12 +504,18 @@ function App() {
                     </div>
 
                     <div className="relative z-10 mt-16 flex items-end justify-between">
-                      <div>
-                        <div className="font-mono-tabular text-3xl sm:text-4xl font-bold leading-none">
-                          112 <span className="text-sm font-normal opacity-70">km/h</span>
+                      <div className="flex items-end gap-3">
+                        <div>
+                          <div className="font-mono-tabular text-3xl sm:text-4xl font-bold leading-none">
+                            112 <span className="text-sm font-normal opacity-70">km/h</span>
+                          </div>
+                          <div className="text-[11px] font-mono-tabular opacity-65 mt-1">
+                            MAP: {mapStyle.toUpperCase()}
+                          </div>
                         </div>
-                        <div className="text-[11px] font-mono-tabular opacity-65 mt-1">
-                          MAP: {mapStyle.toUpperCase()}
+                        <div className="px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-center font-mono-tabular">
+                          <div className="text-[9px] text-slate-400">GEAR</div>
+                          <div className="text-sm font-bold text-white leading-tight">4</div>
                         </div>
                       </div>
                       <div className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/10 text-xs font-mono-tabular text-white">
@@ -521,15 +537,22 @@ function App() {
                       <span className="text-[#22C55E]">● SYNCED</span>
                     </div>
 
-                    <div className="my-3">
-                      <div className="text-xs font-mono-tabular uppercase tracking-wider" style={{ color: brandAccent.hex }}>
-                        Now Playing
+                    <div className="my-3 flex items-center gap-3">
+                      <img
+                        src="./assets/logo.png"
+                        alt="Track Art"
+                        className="w-12 h-12 rounded-xl object-cover bg-white/90 p-0.5 border border-white/20 shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-mono-tabular uppercase tracking-wider" style={{ color: brandAccent.hex }}>
+                          Now Playing
+                        </div>
+                        <div className="font-bold text-sm sm:text-base truncate">Nightcall (Synthwave Mix)</div>
+                        <div className="text-xs opacity-70 truncate">Kavinsky • OutRun</div>
                       </div>
-                      <div className="font-bold text-base sm:text-lg truncate">Nightcall (Synthwave Mix)</div>
-                      <div className="text-xs opacity-70 truncate">Kavinsky • OutRun</div>
-                      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs italic opacity-85 truncate">
-                        "There's something inside you..."
-                      </div>
+                    </div>
+                    <div className="mb-3 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs italic opacity-85 truncate">
+                      "There's something inside you..."
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
